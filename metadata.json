@@ -1,0 +1,8 @@
+{
+  "name": "Refugee Talent Connect",
+  "description": "Your Skills. Your Future. Your Opportunity. Digital employment and professional inclusion platform connecting skilled refugees with employers, mentors, NGOs, and training institutions.",
+  "requestFramePermissions": [],
+  "majorCapabilities": [
+    "MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"
+  ]
+}

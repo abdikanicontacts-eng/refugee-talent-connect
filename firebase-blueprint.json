@@ -1,0 +1,575 @@
+{
+  "entities": {
+    "UserAccount": {
+      "title": "UserAccount",
+      "description": "Private user account record with role and consent metadata.",
+      "type": "object",
+      "properties": {
+        "uid": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "fullName": { "type": "string", "minLength": 2, "maxLength": 120 },
+        "email": { "type": "string", "format": "email", "maxLength": 200 },
+        "role": { "type": "string", "enum": ["refugee", "community", "employer", "admin"] },
+        "country": { "type": "string", "minLength": 2, "maxLength": 100 },
+        "preferredLanguage": { "type": "string", "minLength": 2, "maxLength": 60 },
+        "accountStatus": { "type": "string", "enum": ["active", "suspended", "pending_deletion"] },
+        "consentAccepted": { "type": "boolean" },
+        "shareRefugeeStatus": { "type": "boolean" },
+        "allowEmployerDiscovery": { "type": "boolean" },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["uid", "fullName", "email", "role", "country", "preferredLanguage", "accountStatus", "consentAccepted", "createdAt", "updatedAt"]
+    },
+    "AdminRecord": {
+      "title": "AdminRecord",
+      "description": "Authorized administrator role registry.",
+      "type": "object",
+      "properties": {
+        "uid": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "email": { "type": "string", "maxLength": 200 },
+        "assignedBy": { "type": "string", "maxLength": 128 },
+        "createdAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["uid", "email", "assignedBy", "createdAt"]
+    },
+    "PublicProfile": {
+      "title": "PublicProfile",
+      "description": "Non-PII discoverable professional summary controlled by explicit user consent.",
+      "type": "object",
+      "properties": {
+        "userId": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "displayName": { "type": "string", "minLength": 2, "maxLength": 120 },
+        "headline": { "type": "string", "maxLength": 180 },
+        "role": { "type": "string", "enum": ["refugee", "community", "employer", "admin"] },
+        "country": { "type": "string", "maxLength": 100 },
+        "preferredLanguage": { "type": "string", "maxLength": 60 },
+        "isPublic": { "type": "boolean" },
+        "skillsSummary": { "type": "array" },
+        "languages": { "type": "array" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["userId", "displayName", "role", "country", "isPublic", "updatedAt"]
+    },
+    "RefugeeProfile": {
+      "title": "RefugeeProfile",
+      "description": "Protected professional profile for refugee and displaced talent.",
+      "type": "object",
+      "properties": {
+        "userId": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "headline": { "type": "string", "maxLength": 180 },
+        "summary": { "type": "string", "maxLength": 3000 },
+        "targetRoles": { "type": "array" },
+        "workModePreference": { "type": "string", "enum": ["remote", "hybrid", "onsite", "any"] },
+        "availability": { "type": "string", "maxLength": 80 },
+        "missingDocsDeclared": { "type": "boolean" },
+        "allowEmployerDiscovery": { "type": "boolean" },
+        "shareRefugeeStatus": { "type": "boolean" },
+        "cvFileRef": { "type": "string", "maxLength": 300 },
+        "cvFileName": { "type": "string", "maxLength": 200 },
+        "aiAnalysisSummary": { "type": "string", "maxLength": 4000 },
+        "profileCompletion": { "type": "number" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["userId", "allowEmployerDiscovery", "shareRefugeeStatus", "missingDocsDeclared", "profileCompletion", "updatedAt"]
+    },
+    "CommunityProfile": {
+      "title": "CommunityProfile",
+      "description": "Community, NGO, mentor, or training organization profile.",
+      "type": "object",
+      "properties": {
+        "userId": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "organizationName": { "type": "string", "minLength": 2, "maxLength": 160 },
+        "organizationType": { "type": "string", "enum": ["ngo", "community", "training_institution", "mentor_individual"] },
+        "bio": { "type": "string", "maxLength": 2500 },
+        "country": { "type": "string", "maxLength": 100 },
+        "website": { "type": "string", "maxLength": 300 },
+        "focusAreas": { "type": "array" },
+        "verificationStatus": { "type": "string", "enum": ["pending", "verified", "rejected"] },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["userId", "organizationName", "organizationType", "country", "verificationStatus", "updatedAt"]
+    },
+    "EmployerProfile": {
+      "title": "EmployerProfile",
+      "description": "Employer and recruiter company profile with verification gating.",
+      "type": "object",
+      "properties": {
+        "userId": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "companyName": { "type": "string", "minLength": 2, "maxLength": 160 },
+        "industry": { "type": "string", "maxLength": 100 },
+        "companySize": { "type": "string", "maxLength": 60 },
+        "country": { "type": "string", "maxLength": 100 },
+        "website": { "type": "string", "maxLength": 300 },
+        "registrationNumber": { "type": "string", "maxLength": 100 },
+        "description": { "type": "string", "maxLength": 3000 },
+        "verificationStatus": { "type": "string", "enum": ["pending", "verified", "rejected"] },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["userId", "companyName", "industry", "country", "verificationStatus", "updatedAt"]
+    },
+    "Organization": {
+      "title": "Organization",
+      "description": "Verified partner organization directory record.",
+      "type": "object",
+      "properties": {
+        "ownerId": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "name": { "type": "string", "minLength": 2, "maxLength": 160 },
+        "type": { "type": "string", "enum": ["ngo", "training", "employer_partner", "community"] },
+        "country": { "type": "string", "maxLength": 100 },
+        "description": { "type": "string", "maxLength": 2000 },
+        "website": { "type": "string", "maxLength": 300 },
+        "verificationStatus": { "type": "string", "enum": ["pending", "verified", "rejected"] },
+        "createdAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["ownerId", "name", "type", "country", "verificationStatus", "createdAt"]
+    },
+    "Skill": {
+      "title": "Skill",
+      "description": "Canonical skill taxonomy entry.",
+      "type": "object",
+      "properties": {
+        "name": { "type": "string", "minLength": 1, "maxLength": 80 },
+        "category": { "type": "string", "enum": ["technical", "soft", "language", "domain"] },
+        "createdBy": { "type": "string", "maxLength": 128 },
+        "createdAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["name", "category", "createdBy", "createdAt"]
+    },
+    "UserSkill": {
+      "title": "UserSkill",
+      "description": "User skill entry with provenance distinction.",
+      "type": "object",
+      "properties": {
+        "userId": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "name": { "type": "string", "minLength": 1, "maxLength": 80 },
+        "category": { "type": "string", "enum": ["technical", "soft", "language", "domain"] },
+        "proficiency": { "type": "string", "enum": ["beginner", "intermediate", "advanced", "expert"] },
+        "sourceType": { "type": "string", "enum": ["user_submitted", "ai_extracted", "manually_reviewed", "officially_verified"] },
+        "createdAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["userId", "name", "category", "proficiency", "sourceType", "createdAt"]
+    },
+    "Education": {
+      "title": "Education",
+      "description": "User educational background entry.",
+      "type": "object",
+      "properties": {
+        "userId": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "institution": { "type": "string", "minLength": 2, "maxLength": 160 },
+        "degree": { "type": "string", "minLength": 2, "maxLength": 160 },
+        "fieldOfStudy": { "type": "string", "maxLength": 160 },
+        "country": { "type": "string", "maxLength": 100 },
+        "startYear": { "type": "string", "maxLength": 10 },
+        "endYear": { "type": "string", "maxLength": 20 },
+        "documentMissing": { "type": "boolean" },
+        "sourceType": { "type": "string", "enum": ["user_submitted", "ai_extracted", "manually_reviewed", "officially_verified"] },
+        "createdAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["userId", "institution", "degree", "documentMissing", "sourceType", "createdAt"]
+    },
+    "WorkExperience": {
+      "title": "WorkExperience",
+      "description": "User work history entry.",
+      "type": "object",
+      "properties": {
+        "userId": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "title": { "type": "string", "minLength": 2, "maxLength": 160 },
+        "company": { "type": "string", "minLength": 2, "maxLength": 160 },
+        "location": { "type": "string", "maxLength": 120 },
+        "startDate": { "type": "string", "maxLength": 30 },
+        "endDate": { "type": "string", "maxLength": 30 },
+        "description": { "type": "string", "maxLength": 2500 },
+        "sourceType": { "type": "string", "enum": ["user_submitted", "ai_extracted", "manually_reviewed", "officially_verified"] },
+        "createdAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["userId", "title", "company", "sourceType", "createdAt"]
+    },
+    "Qualification": {
+      "title": "Qualification",
+      "description": "Professional qualification or certificate record.",
+      "type": "object",
+      "properties": {
+        "userId": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "title": { "type": "string", "minLength": 2, "maxLength": 160 },
+        "issuer": { "type": "string", "minLength": 2, "maxLength": 160 },
+        "country": { "type": "string", "maxLength": 100 },
+        "yearObtained": { "type": "string", "maxLength": 10 },
+        "verificationStatus": { "type": "string", "enum": ["Not Submitted", "Submitted", "Under Review", "Additional Information Required", "Reviewed", "Officially Verified by Authorized Institution", "Rejected"] },
+        "sourceType": { "type": "string", "enum": ["user_submitted", "ai_extracted", "manually_reviewed", "officially_verified"] },
+        "createdAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["userId", "title", "issuer", "verificationStatus", "sourceType", "createdAt"]
+    },
+    "CredentialDocument": {
+      "title": "CredentialDocument",
+      "description": "Private credential upload metadata referencing protected file storage.",
+      "type": "object",
+      "properties": {
+        "userId": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "title": { "type": "string", "minLength": 2, "maxLength": 160 },
+        "documentType": { "type": "string", "enum": ["degree", "certificate", "transcript", "license", "cv", "alternative_assessment"] },
+        "fileRef": { "type": "string", "maxLength": 300 },
+        "fileName": { "type": "string", "maxLength": 200 },
+        "status": { "type": "string", "enum": ["Not Submitted", "Submitted", "Under Review", "Additional Information Required", "Reviewed", "Officially Verified by Authorized Institution", "Rejected"] },
+        "notes": { "type": "string", "maxLength": 1500 },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["userId", "title", "documentType", "status", "createdAt", "updatedAt"]
+    },
+    "CredentialReview": {
+      "title": "CredentialReview",
+      "description": "Admin or authorized institution review decision for a credential submission.",
+      "type": "object",
+      "properties": {
+        "documentId": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "userId": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "reviewerId": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "status": { "type": "string", "enum": ["Under Review", "Additional Information Required", "Reviewed", "Officially Verified by Authorized Institution", "Rejected"] },
+        "guidance": { "type": "string", "maxLength": 2500 },
+        "bridgingRecommendation": { "type": "string", "maxLength": 1000 },
+        "createdAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["documentId", "userId", "reviewerId", "status", "guidance", "createdAt"]
+    },
+    "Job": {
+      "title": "Job",
+      "description": "Job vacancy published by a verified employer.",
+      "type": "object",
+      "properties": {
+        "employerId": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "companyName": { "type": "string", "minLength": 2, "maxLength": 160 },
+        "title": { "type": "string", "minLength": 2, "maxLength": 160 },
+        "description": { "type": "string", "minLength": 20, "maxLength": 6000 },
+        "requiredSkills": { "type": "array" },
+        "qualifications": { "type": "string", "maxLength": 1500 },
+        "experienceLevel": { "type": "string", "maxLength": 100 },
+        "salaryRange": { "type": "string", "maxLength": 100 },
+        "location": { "type": "string", "maxLength": 120 },
+        "workMode": { "type": "string", "enum": ["remote", "hybrid", "onsite"] },
+        "employmentType": { "type": "string", "enum": ["full-time", "part-time", "contract", "internship"] },
+        "deadline": { "type": "string", "maxLength": 40 },
+        "status": { "type": "string", "enum": ["draft", "published", "closed"] },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["employerId", "companyName", "title", "description", "requiredSkills", "location", "workMode", "employmentType", "deadline", "status", "createdAt", "updatedAt"]
+    },
+    "JobApplication": {
+      "title": "JobApplication",
+      "description": "Candidate job application with explicit CV consent.",
+      "type": "object",
+      "properties": {
+        "jobId": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "employerId": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "candidateId": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "candidateName": { "type": "string", "minLength": 2, "maxLength": 120 },
+        "jobTitle": { "type": "string", "maxLength": 160 },
+        "companyName": { "type": "string", "maxLength": 160 },
+        "coverLetter": { "type": "string", "maxLength": 4000 },
+        "cvSharedWithEmployer": { "type": "boolean" },
+        "cvFileRef": { "type": "string", "maxLength": 300 },
+        "status": { "type": "string", "enum": ["Submitted", "Under Review", "Shortlisted", "Interview Scheduled", "Interview Completed", "Accepted", "Rejected", "Withdrawn"] },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["jobId", "employerId", "candidateId", "candidateName", "jobTitle", "companyName", "cvSharedWithEmployer", "status", "createdAt", "updatedAt"]
+    },
+    "SavedJob": {
+      "title": "SavedJob",
+      "description": "Bookmarked job reference.",
+      "type": "object",
+      "properties": {
+        "userId": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "jobId": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "createdAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["userId", "jobId", "createdAt"]
+    },
+    "Mentor": {
+      "title": "Mentor",
+      "description": "Community mentor directory profile.",
+      "type": "object",
+      "properties": {
+        "userId": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "fullName": { "type": "string", "minLength": 2, "maxLength": 120 },
+        "expertise": { "type": "array" },
+        "languages": { "type": "array" },
+        "country": { "type": "string", "maxLength": 100 },
+        "bio": { "type": "string", "maxLength": 2000 },
+        "availability": { "type": "string", "maxLength": 120 },
+        "isActive": { "type": "boolean" },
+        "createdAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["userId", "fullName", "expertise", "country", "isActive", "createdAt"]
+    },
+    "MentorshipRequest": {
+      "title": "MentorshipRequest",
+      "description": "Mentorship connection request between mentee and mentor.",
+      "type": "object",
+      "properties": {
+        "menteeId": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "menteeName": { "type": "string", "maxLength": 120 },
+        "mentorId": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "mentorName": { "type": "string", "maxLength": 120 },
+        "goal": { "type": "string", "minLength": 5, "maxLength": 1500 },
+        "status": { "type": "string", "enum": ["pending", "accepted", "rejected"] },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["menteeId", "menteeName", "mentorId", "mentorName", "goal", "status", "createdAt", "updatedAt"]
+    },
+    "MentorshipSession": {
+      "title": "MentorshipSession",
+      "description": "Scheduled mentorship session with meeting link and feedback.",
+      "type": "object",
+      "properties": {
+        "requestId": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "mentorId": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "menteeId": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "scheduledAt": { "type": "string", "maxLength": 60 },
+        "meetingLink": { "type": "string", "maxLength": 300 },
+        "topic": { "type": "string", "maxLength": 200 },
+        "status": { "type": "string", "enum": ["scheduled", "completed", "cancelled"] },
+        "feedback": { "type": "string", "maxLength": 1500 },
+        "createdAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["requestId", "mentorId", "menteeId", "scheduledAt", "topic", "status", "createdAt"]
+    },
+    "Course": {
+      "title": "Course",
+      "description": "Learning and training course published by authorized organization or admin.",
+      "type": "object",
+      "properties": {
+        "providerId": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "providerName": { "type": "string", "minLength": 2, "maxLength": 160 },
+        "title": { "type": "string", "minLength": 2, "maxLength": 160 },
+        "category": { "type": "string", "enum": ["Digital skills", "Professional English", "CV writing", "Interview preparation", "Leadership", "Communication", "Technical training", "Entrepreneurship", "Professional development", "Industry certifications"] },
+        "description": { "type": "string", "maxLength": 3000 },
+        "durationHours": { "type": "number" },
+        "providerSupportsCertificate": { "type": "boolean" },
+        "modules": { "type": "array" },
+        "status": { "type": "string", "enum": ["published", "archived"] },
+        "createdAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["providerId", "providerName", "title", "category", "description", "providerSupportsCertificate", "status", "createdAt"]
+    },
+    "CourseEnrollment": {
+      "title": "CourseEnrollment",
+      "description": "Learner course enrollment and completion progress.",
+      "type": "object",
+      "properties": {
+        "courseId": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "courseTitle": { "type": "string", "maxLength": 160 },
+        "userId": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "progress": { "type": "number" },
+        "completed": { "type": "boolean" },
+        "certificateIssued": { "type": "boolean" },
+        "updatedAt": { "type": "string", "format": "date-time" },
+        "createdAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["courseId", "courseTitle", "userId", "progress", "completed", "certificateIssued", "createdAt", "updatedAt"]
+    },
+    "Conversation": {
+      "title": "Conversation",
+      "description": "Two-party private messaging conversation thread.",
+      "type": "object",
+      "properties": {
+        "participantA": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "participantB": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "participantAName": { "type": "string", "maxLength": 120 },
+        "participantBName": { "type": "string", "maxLength": 120 },
+        "lastMessage": { "type": "string", "maxLength": 500 },
+        "blockedBy": { "type": "string", "maxLength": 128 },
+        "updatedAt": { "type": "string", "format": "date-time" },
+        "createdAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["participantA", "participantB", "participantAName", "participantBName", "createdAt", "updatedAt"]
+    },
+    "Message": {
+      "title": "Message",
+      "description": "Private chat message belonging to a conversation.",
+      "type": "object",
+      "properties": {
+        "conversationId": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "senderId": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "recipientId": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "body": { "type": "string", "minLength": 1, "maxLength": 3000 },
+        "isRead": { "type": "boolean" },
+        "createdAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["conversationId", "senderId", "recipientId", "body", "isRead", "createdAt"]
+    },
+    "Notification": {
+      "title": "Notification",
+      "description": "User notification record.",
+      "type": "object",
+      "properties": {
+        "userId": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "type": { "type": "string", "enum": ["job_match", "job_alert", "application_update", "interview_invite", "mentorship", "message", "course", "credential", "security"] },
+        "title": { "type": "string", "maxLength": 160 },
+        "body": { "type": "string", "maxLength": 500 },
+        "isRead": { "type": "boolean" },
+        "createdAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["userId", "type", "title", "body", "isRead", "createdAt"]
+    },
+    "Report": {
+      "title": "Report",
+      "description": "Abuse, safety, or content moderation report.",
+      "type": "object",
+      "properties": {
+        "reporterId": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "targetType": { "type": "string", "enum": ["user", "job", "message", "course", "event"] },
+        "targetId": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "reason": { "type": "string", "minLength": 5, "maxLength": 1500 },
+        "status": { "type": "string", "enum": ["open", "reviewed", "resolved", "dismissed"] },
+        "createdAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["reporterId", "targetType", "targetId", "reason", "status", "createdAt"]
+    },
+    "UserConsent": {
+      "title": "UserConsent",
+      "description": "Explicit user privacy and data-sharing consent audit record.",
+      "type": "object",
+      "properties": {
+        "userId": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "consentType": { "type": "string", "enum": ["terms_privacy", "public_profile", "share_refugee_status", "cv_employer_sharing"] },
+        "granted": { "type": "boolean" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["userId", "consentType", "granted", "updatedAt"]
+    },
+    "AuditLog": {
+      "title": "AuditLog",
+      "description": "Append-only security and administrative audit trail.",
+      "type": "object",
+      "properties": {
+        "actorId": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "action": { "type": "string", "minLength": 2, "maxLength": 120 },
+        "targetCollection": { "type": "string", "maxLength": 80 },
+        "targetId": { "type": "string", "maxLength": 128 },
+        "details": { "type": "string", "maxLength": 500 },
+        "createdAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["actorId", "action", "targetCollection", "targetId", "createdAt"]
+    },
+    "Interview": {
+      "title": "Interview",
+      "description": "Scheduled interview between employer and candidate.",
+      "type": "object",
+      "properties": {
+        "applicationId": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "jobId": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "employerId": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "candidateId": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "scheduledAt": { "type": "string", "maxLength": 60 },
+        "meetingLink": { "type": "string", "maxLength": 300 },
+        "notes": { "type": "string", "maxLength": 1000 },
+        "status": { "type": "string", "enum": ["scheduled", "completed", "cancelled"] },
+        "createdAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["applicationId", "jobId", "employerId", "candidateId", "scheduledAt", "status", "createdAt"]
+    },
+    "CommunityEvent": {
+      "title": "CommunityEvent",
+      "description": "Community networking, career clinic, or NGO workshop event.",
+      "type": "object",
+      "properties": {
+        "organizerId": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "organizerName": { "type": "string", "maxLength": 160 },
+        "title": { "type": "string", "minLength": 2, "maxLength": 160 },
+        "description": { "type": "string", "maxLength": 2500 },
+        "eventDate": { "type": "string", "maxLength": 60 },
+        "location": { "type": "string", "maxLength": 160 },
+        "mode": { "type": "string", "enum": ["online", "in-person", "hybrid"] },
+        "createdAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["organizerId", "organizerName", "title", "eventDate", "location", "mode", "createdAt"]
+    },
+    "TrainingOpportunity": {
+      "title": "TrainingOpportunity",
+      "description": "Scholarship, apprenticeship, or external training program published by authorized partners.",
+      "type": "object",
+      "properties": {
+        "organizerId": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "organizerName": { "type": "string", "maxLength": 160 },
+        "title": { "type": "string", "minLength": 2, "maxLength": 160 },
+        "category": { "type": "string", "maxLength": 80 },
+        "description": { "type": "string", "maxLength": 2500 },
+        "location": { "type": "string", "maxLength": 120 },
+        "deadline": { "type": "string", "maxLength": 60 },
+        "createdAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["organizerId", "organizerName", "title", "category", "description", "createdAt"]
+    },
+    "CountryResource": {
+      "title": "CountryResource",
+      "description": "Country-specific legal, employment rights, and banking access resource with official source links.",
+      "type": "object",
+      "properties": {
+        "country": { "type": "string", "minLength": 2, "maxLength": 100 },
+        "workAuthorization": { "type": "string", "maxLength": 3000 },
+        "employmentRights": { "type": "string", "maxLength": 3000 },
+        "employerCompliance": { "type": "string", "maxLength": 2000 },
+        "bankingAccess": { "type": "string", "maxLength": 2500 },
+        "digitalPayments": { "type": "string", "maxLength": 1500 },
+        "remoteAndContracting": { "type": "string", "maxLength": 2000 },
+        "officialLinks": { "type": "array" },
+        "lastReviewedAt": { "type": "string", "maxLength": 40 }
+      },
+      "required": ["country", "workAuthorization", "employmentRights", "bankingAccess", "officialLinks", "lastReviewedAt"]
+    },
+    "EmployerVerification": {
+      "title": "EmployerVerification",
+      "description": "Employer verification request reviewed by administrators.",
+      "type": "object",
+      "properties": {
+        "employerId": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "companyName": { "type": "string", "minLength": 2, "maxLength": 160 },
+        "registrationNumber": { "type": "string", "maxLength": 100 },
+        "website": { "type": "string", "maxLength": 300 },
+        "status": { "type": "string", "enum": ["pending", "verified", "rejected"] },
+        "reviewerNotes": { "type": "string", "maxLength": 1000 },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["employerId", "companyName", "status", "createdAt", "updatedAt"]
+    }
+  },
+  "firestore": {
+    "/users/{userId}": { "schema": { "$ref": "#/entities/UserAccount" }, "description": "Private user account records" },
+    "/admins/{adminId}": { "schema": { "$ref": "#/entities/AdminRecord" }, "description": "Authorized admin records" },
+    "/profiles/{userId}": { "schema": { "$ref": "#/entities/PublicProfile" }, "description": "Consent-gated public professional profiles" },
+    "/refugeeProfiles/{userId}": { "schema": { "$ref": "#/entities/RefugeeProfile" }, "description": "Protected refugee career profiles" },
+    "/communityProfiles/{userId}": { "schema": { "$ref": "#/entities/CommunityProfile" }, "description": "Community & NGO profiles" },
+    "/employerProfiles/{userId}": { "schema": { "$ref": "#/entities/EmployerProfile" }, "description": "Employer company profiles" },
+    "/organizations/{orgId}": { "schema": { "$ref": "#/entities/Organization" }, "description": "Partner organizations" },
+    "/skills/{skillId}": { "schema": { "$ref": "#/entities/Skill" }, "description": "Canonical skills" },
+    "/userSkills/{skillEntryId}": { "schema": { "$ref": "#/entities/UserSkill" }, "description": "User skill entries" },
+    "/education/{eduId}": { "schema": { "$ref": "#/entities/Education" }, "description": "User education records" },
+    "/workExperience/{expId}": { "schema": { "$ref": "#/entities/WorkExperience" }, "description": "User work experience records" },
+    "/qualifications/{qualId}": { "schema": { "$ref": "#/entities/Qualification" }, "description": "User qualification entries" },
+    "/credentialDocuments/{docId}": { "schema": { "$ref": "#/entities/CredentialDocument" }, "description": "Private credential documents" },
+    "/credentialReviews/{reviewId}": { "schema": { "$ref": "#/entities/CredentialReview" }, "description": "Credential review outcomes" },
+    "/jobs/{jobId}": { "schema": { "$ref": "#/entities/Job" }, "description": "Job vacancies" },
+    "/jobApplications/{appId}": { "schema": { "$ref": "#/entities/JobApplication" }, "description": "Job applications" },
+    "/savedJobs/{savedId}": { "schema": { "$ref": "#/entities/SavedJob" }, "description": "Saved job bookmarks" },
+    "/mentors/{mentorId}": { "schema": { "$ref": "#/entities/Mentor" }, "description": "Mentor directory" },
+    "/mentorshipRequests/{reqId}": { "schema": { "$ref": "#/entities/MentorshipRequest" }, "description": "Mentorship requests" },
+    "/mentorshipSessions/{sessionId}": { "schema": { "$ref": "#/entities/MentorshipSession" }, "description": "Mentorship sessions" },
+    "/courses/{courseId}": { "schema": { "$ref": "#/entities/Course" }, "description": "Learning center courses" },
+    "/courseEnrollments/{enrollId}": { "schema": { "$ref": "#/entities/CourseEnrollment" }, "description": "Course enrollments and progress" },
+    "/conversations/{convId}": { "schema": { "$ref": "#/entities/Conversation" }, "description": "Private 2-party conversations" },
+    "/messages/{msgId}": { "schema": { "$ref": "#/entities/Message" }, "description": "Private chat messages" },
+    "/notifications/{notifId}": { "schema": { "$ref": "#/entities/Notification" }, "description": "User notifications" },
+    "/reports/{reportId}": { "schema": { "$ref": "#/entities/Report" }, "description": "Safety and abuse reports" },
+    "/userConsents/{consentId}": { "schema": { "$ref": "#/entities/UserConsent" }, "description": "User privacy consents" },
+    "/auditLogs/{logId}": { "schema": { "$ref": "#/entities/AuditLog" }, "description": "Immutable audit logs" },
+    "/interviews/{interviewId}": { "schema": { "$ref": "#/entities/Interview" }, "description": "Scheduled interviews" },
+    "/communityEvents/{eventId}": { "schema": { "$ref": "#/entities/CommunityEvent" }, "description": "Community events" },
+    "/trainingOpportunities/{oppId}": { "schema": { "$ref": "#/entities/TrainingOpportunity" }, "description": "External training programs" },
+    "/countryResources/{countryCode}": { "schema": { "$ref": "#/entities/CountryResource" }, "description": "Country-specific legal and financial resources" },
+    "/employerVerifications/{verifId}": { "schema": { "$ref": "#/entities/EmployerVerification" }, "description": "Employer verification records" }
+  }
+}
